@@ -43,8 +43,14 @@ def main():
         failed=[]
         for mid in tqdm(pending,desc="Partidas",unit="partida"):
             try:
-                match=api.match(mid); timeline=api.timeline(mid)
-                item=compact_match(match,puuid); item["tl"]=compact_timeline(timeline)
+                match=api.match(mid)
+                item=compact_match(match,puuid)
+                try:
+                    timeline=api.timeline(mid)
+                    item["tl"]=compact_timeline(timeline)
+                except Exception as timeline_error:
+                    log.warning("Timeline %s omitido: %s",mid,timeline_error)
+                    item["tl"]=[]
                 cache.append(mid,item)
             except Exception as exc:
                 log.exception("Partida %s omitida: %s",mid,exc)
