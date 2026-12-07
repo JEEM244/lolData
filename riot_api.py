@@ -29,7 +29,9 @@ class RiotAPI:
             finally: self.last=time.monotonic()
             if response.status_code==429:
                 try: delay=max(float(response.headers.get("Retry-After","")),1)
-                except ValueError: delay=min(2**(attempt+1),60)
+                except (TypeError,ValueError):
+                    delay=10
+                    log.warning("HTTP 429 sin Retry-After válido; usando fallback de %.1fs",delay)
                 log.warning("HTTP 429; esperando %.1fs",delay); time.sleep(delay); continue
             if response.status_code==404:
                 raise RiotAPIError("HTTP 404: cuenta/partida no encontrada; revisa Riot ID y región.",404)
