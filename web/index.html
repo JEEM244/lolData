@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d12">
+  <title>lolData — Player intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="lolData inicio"><span class="brand-mark">L</span><span>lol<span class="brand-light">DATA</span><small>PLAYER INTELLIGENCE</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">◫</span> Overview</a>
+        <a class="nav-link" href="#champions"><span class="nav-icon">✳</span> Champions</a>
+        <a class="nav-link" href="#roles"><span class="nav-icon">⌘</span> Role analysis</a>
+        <a class="nav-link" href="#matches"><span class="nav-icon">≋</span> Match history</a>
+      </nav>
+      <div class="side-label data-label">DATA SOURCE</div>
+      <div class="source-card">
+        <span class="source-dot"></span><span id="sourceStatus">Esperando datos</span>
+        <small id="sourceMeta">Carga tus exports para comenzar</small>
+        <button class="text-button" id="openImport">＋ Importar archivos</button>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="privacy-mark">▣ <span>LOCAL FIRST</span></div>
+        <p>Tus partidas se procesan en este navegador. No se envían a ningún servidor.</p>
+        <span class="version">LOLDATA / 0.1.0</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">PLAYER ANALYTICS <span>/</span> <b>OVERVIEW</b></div>
+        <div class="top-actions">
+          <span class="live-indicator"><i></i> LOCAL SESSION</span>
+          <button class="icon-button" id="topImport" title="Importar datos">↥</button>
+          <div class="avatar" id="avatar">?</div>
+        </div>
+      </header>
+
+      <section class="page-wrap" id="overview">
+        <div class="page-heading">
+          <div><div class="eyebrow">SUMMONER PROFILE <span>•</span> LAN</div><h1 id="summonerName">Tu siguiente nivel <em>empieza aquí.</em></h1><p class="subheading">Entiende tus partidas. Encuentra tus fortalezas. Construye un champion pool con intención.</p></div>
+          <div class="heading-actions"><span class="patch-tag">PERSONAL DATA</span><button class="button button-secondary" id="reloadBtn">↻ Actualizar vista</button></div>
+        </div>
+
+        <div class="import-banner" id="importBanner">
+          <div class="import-symbol">↥</div>
+          <div class="import-copy"><strong>Conecta tus datos de partida</strong><span>Selecciona <code>partidas_indice.json</code> y, si lo tienes, <code>partidas_detalle.jsonl</code>.</span></div>
+          <button class="button button-primary" id="bannerImport">Importar datos <span>→</span></button>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-group"><span class="filter-caption">QUEUE</span><select id="queueFilter"><option value="all">Todas las colas</option><option value="480">Swiftplay · 480</option><option value="420">Ranked Solo/Duo · 420</option><option value="400">Normal · 400</option><option value="other">Otras</option></select></div>
+          <div class="filter-group"><span class="filter-caption">PERIODO</span><select id="periodFilter"><option value="all">Todo el historial</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option></select></div>
+          <div class="filter-note" id="filterNote">Esperando archivos de exportación</div>
+        </div>
+
+        <div class="section-head"><div><div class="eyebrow">PERFORMANCE SNAPSHOT</div><h2>Tu rendimiento</h2></div><span class="section-meta" id="snapshotMeta">SIN DATOS</span></div>
+        <div class="stats-grid">
+          <article class="stat-card stat-feature"><div class="stat-top"><span>PARTIDAS ANALIZADAS</span><span class="stat-icon">▤</span></div><div class="stat-value" id="statGames">—</div><div class="stat-foot"><span class="accent-text" id="statGamesFoot">Carga tu historial</span><span>matches</span></div><div class="stat-line"><i style="width:72%"></i></div></article>
+          <article class="stat-card"><div class="stat-top"><span>WIN RATE</span><span class="stat-icon">◒</span></div><div class="stat-value" id="statWinrate">—<small>%</small></div><div class="stat-foot"><span id="statRecord">— V / — D</span><span>victorias</span></div><div class="mini-track"><i id="winTrack"></i></div></article>
+          <article class="stat-card"><div class="stat-top"><span>KDA PROMEDIO</span><span class="stat-icon">⌁</span></div><div class="stat-value" id="statKda">—</div><div class="stat-foot"><span id="statKdaFoot">K / D / A</span><span>ratio</span></div><div class="mini-track"><i style="width:58%"></i></div></article>
+          <article class="stat-card"><div class="stat-top"><span>CAMPEONES USADOS</span><span class="stat-icon">✳</span></div><div class="stat-value" id="statChampions">—</div><div class="stat-foot"><span id="statChampFoot">En el periodo</span><span>unique</span></div><div class="mini-track"><i style="width:43%"></i></div></article>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel performance-panel">
+            <div class="panel-heading"><div><div class="eyebrow">HISTORY</div><h3>Actividad de juego</h3></div><span class="panel-chip" id="activityCount">— partidas</span></div>
+            <div class="chart-legend"><span><i class="legend-win"></i> Victoria</span><span><i class="legend-loss"></i> Derrota</span></div>
+            <div class="activity-chart" id="activityChart"><div class="empty-chart">Tus resultados aparecerán aquí cuando importes el historial.</div></div>
+            <div class="chart-axis"><span>ANTIGUAS</span><span>RECIENTES</span></div>
+          </section>
+          <section class="panel role-panel" id="roles">
+            <div class="panel-heading"><div><div class="eyebrow">ROLE DISTRIBUTION</div><h3>Tu mapa de roles</h3></div><span class="panel-chip">5 ROLES</span></div>
+            <div id="roleDistribution" class="role-list"><div class="empty-state">Aún no hay datos para distribuir.</div></div>
+          </section>
+        </div>
+
+        <section class="section-block" id="champions">
+          <div class="section-head"><div><div class="eyebrow">CHAMPION POOL</div><h2>Los campeones que definen tu juego</h2><p class="section-description">Ordenados por partidas jugadas. El rendimiento se calcula con tu historial filtrado.</p></div><a class="subtle-link" href="#matches">Ver historial completo ↗</a></div>
+          <div class="role-tabs" id="champRoleTabs"><button class="role-tab active" data-role="ALL">Todos</button><button class="role-tab" data-role="TOP">Top</button><button class="role-tab" data-role="JUNGLE">Jungla</button><button class="role-tab" data-role="MID">Mid</button><button class="role-tab" data-role="ADC">ADC</button><button class="role-tab" data-role="SUPPORT">Support</button></div>
+          <div class="champion-grid" id="championGrid"><div class="empty-wide">Importa tus archivos para descubrir tus picks más frecuentes.</div></div>
+        </section>
+
+        <section class="section-block match-section" id="matches">
+          <div class="section-head"><div><div class="eyebrow">RECENT MATCHES</div><h2>Últimas partidas</h2></div><div class="match-tools"><input id="matchSearch" type="search" placeholder="Buscar campeón..."><span id="matchTotal">0 partidas</span></div></div>
+          <div class="table-wrap"><table><thead><tr><th>CAMPEÓN / ROL</th><th>RESULTADO</th><th>KDA</th><th>CS</th><th>DAÑO</th><th>DURACIÓN</th><th>FECHA</th></tr></thead><tbody id="matchTable"><tr><td colspan="7" class="table-empty">No hay partidas cargadas.</td></tr></tbody></table></div>
+        </section>
+        <footer class="footer"><span>lolData <b>PLAYER INTELLIGENCE</b></span><span>Datos personales · Procesamiento local · Sin tracking</span></footer>
+      </section>
+    </main>
+  </div>
+
+  <input type="file" id="indexFile" accept=".json,application/json" hidden>
+  <input type="file" id="detailFile" accept=".jsonl,.ndjson,text/plain" hidden>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
