@@ -6,10 +6,12 @@
   const fmt = (n) => Number(n||0).toLocaleString("es-MX");
   const pct = (n) => Number.isFinite(n) ? n.toFixed(1) : "0.0";
   const safe = (v) => String(v ?? "");
+  let ddragonVersion = "16.1.1";
+  fetch("https://ddragon.leagueoflegends.com/api/versions.json").then(r=>r.ok?r.json():[]).then(v=>{if(v[0]){ddragonVersion=v[0];renderChampions();}}).catch(()=>{});
   const champImage = (name) => {
     if (!name) return "";
     const normalized = name.replace(/[^A-Za-z0-9]/g,"");
-    return `https://ddragon.leagueoflegends.com/cdn/15.24.1/img/champion/${normalized}.png`;
+    return `https://ddragon.leagueoflegends.com/cdn/${ddragonVersion}/img/champion/${normalized}.png`;
   };
   const roleName = (r) => roles[r] || r || "SIN ROL";
   const showToast = (message) => {
@@ -89,7 +91,7 @@
     const counts=aggregateByRole(),total=state.filtered.length||1;
     const order=["TOP","JUNGLE","MID","ADC","SUPPORT"];
     $("roleDistribution").innerHTML=order.map(r=>`<div class="role-row"><span class="role-name">${roleName(r)}</span><div class="role-track"><i style="width:${counts[r]/total*100}%"></i></div><span class="role-count">${counts[r]}</span></div>`).join("")+
-      (counts.UNKNOWN? `<div class="role-row"><span class="role-name">SIN ROL</span><div class="role-track"><i style="width:${counts.UNKNOWN}/${total}*100%"></i></div><span class="role-count">${counts.UNKNOWN}</span></div>`:"");
+      (counts.UNKNOWN? `<div class="role-row"><span class="role-name">SIN ROL</span><div class="role-track"><i style="width:${counts.UNKNOWN/total*100}%"></i></div><span class="role-count">${counts.UNKNOWN}</span></div>`:"");
     if(!state.filtered.length)$("roleDistribution").innerHTML='<div class="empty-state">No hay partidas con estos filtros.</div>';
   }
   function championStats(){
@@ -132,6 +134,7 @@
     try{state.index=JSON.parse(await file.text());mergeDetails();showToast("Índice importado correctamente.");}
     catch(err){showToast(err.message||"No se pudo leer el índice.");}
     e.target.value="";
+    if(state.index) setTimeout(()=>$("detailFile").click(),350);
   });
   $("detailFile").addEventListener("change",async e=>{
     const file=e.target.files[0];if(!file)return;
@@ -139,8 +142,6 @@
     catch(err){showToast("No se pudo leer el JSONL: "+err.message);}
     e.target.value="";
   });
-  // Import index first; then offer the optional detail file.
-  $("indexFile").addEventListener("change",e=>{if(e.target.files.length)setTimeout(()=>$("detailFile").click(),350);});
   $("queueFilter").addEventListener("change",applyFilters);$("periodFilter").addEventListener("change",applyFilters);
   $("matchSearch").addEventListener("input",renderMatches);$("reloadBtn").addEventListener("click",()=>state.index?render():showToast("Primero importa tu índice."));
   $("champRoleTabs").addEventListener("click",e=>{
