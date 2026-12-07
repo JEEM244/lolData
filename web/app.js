@@ -69,6 +69,7 @@
     state.filtered=list.sort((a,b)=>safe(b.date).localeCompare(safe(a.date)));
     $("filterNote").textContent=`${state.filtered.length} / ${state.matches.length} partidas`;
     renderStats();renderRoles();renderChampions();renderActivity();renderMatches();
+    if(window.LolDataAnalytics) window.LolDataAnalytics.render(state.filtered);
   }
   function renderStats(){
     const ms=state.filtered,n=ms.length,w=ms.filter(m=>m.win===1).length,l=n-w;
