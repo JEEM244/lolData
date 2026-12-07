@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from urllib.parse import quote
 
 from dotenv import load_dotenv
 
@@ -52,10 +51,7 @@ def main() -> int:
 
         api = RiotAPI(api_key)
         # Se solicita solo el primer ID; no se pagina ni se descarga todo el historial.
-        match_ids = api._get(
-            f"{api.BASE}/lol/match/v5/matches/by-puuid/{quote(puuid, safe='')}/ids",
-            params={"start": 0, "count": 1},
-        )
+        match_ids = api.match_ids(puuid, limit=1)
         if not isinstance(match_ids, list) or not match_ids:
             print("ERROR: no se encontró ninguna partida en el historial.")
             return 1
