@@ -59,7 +59,10 @@ def main():
         details=[by_id[mid] for mid in ids if mid in by_id]
         build_index(riot_id,ids,details,EXPORTS,failed)
         external={"riot_id":riot_id,"region":"LAN"}
-        try: external.update(fetch_opgg_profile(riot_id))
+        try:
+            opgg_data=fetch_opgg_profile(riot_id)
+            if opgg_data: external.update(opgg_data)
+            else: log.info("OP.GG omitido o sin datos; continuando solo con LeagueOfGraphs")
         except Exception as exc: log.warning("OP.GG: %s",exc)
         try: external.update(fetch_leagueofgraphs(riot_id))
         except Exception as exc: log.warning("Notte/LeagueOfGraphs: %s",exc)
