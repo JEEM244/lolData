@@ -1,0 +1,5 @@
+requests==2.32.5
+tqdm==4.67.1
+python-dotenv==1.2.1
+# opgg.py 3.1.0 requiere Python >=3.12; se instala solo en esa versión.
+opgg.py==3.1.0; python_version >= "3.12"
