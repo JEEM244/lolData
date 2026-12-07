@@ -31,6 +31,10 @@ Los archivos se leen localmente con el navegador File API. No se suben a un serv
 - Filtros por cola y periodo.
 - Distribución de partidas por rol.
 - Champion pool ordenado por frecuencia y win rate.
+- Análisis automático: resultados por rol, campeón destacado, ritmo de partida y cambios entre la mitad antigua y reciente del historial.
+- Data Lab: CS/min, daño/min, visión/min y días activos.
+- Las comparaciones por campeón o rol requieren al menos 5 partidas; las tendencias generales requieren al menos 10.
+- Las conclusiones son descriptivas y no atribuyen causalidad ni predicen resultados.
 - Historial reciente con búsqueda por campeón.
 - Interfaz adaptable a móvil y escritorio.
 
