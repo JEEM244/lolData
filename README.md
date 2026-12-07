@@ -62,14 +62,14 @@ El proceso resuelve Riot ID a PUUID, pagina todos los IDs disponibles, omite det
 
 Todos se guardan en exports/:
 - partidas_indice.json: matriz compacta con cols y rows, una fila por partida.
-- partidas_detalle.jsonl: una línea JSON compacta por partida, con datos de los diez jugadores, objetivos y eventos clave.
+- partidas_detalle.jsonl: una línea JSON compacta por partida. Los diez jugadores se guardan como arrays; pc describe sus columnas y tc las columnas de objetivos. Se recorta primero el timeline para acercarse al objetivo de 1.9 KB por línea.
 - perfil_externo.json: datos que se pudieron recuperar de OP.GG y LeagueOfGraphs.
 
 extractor.log contiene registros con timestamps. Conserva exports/partidas_detalle.jsonl para reanudar sin descargar de nuevo. La carpeta exports/ está excluida de Git para no subir datos personales de partidas.
 
 ## Rate limits y errores
 
-El cliente espera 1.2 segundos entre llamadas Riot. Es un ritmo conservador para el límite documentado de 100 solicitudes cada 2 minutos para claves personales/desarrollo. Ante HTTP 429 respeta Retry-After y aplica backoff exponencial. Los errores de una partida se registran y no cancelan las demás.
+El cliente espera 1.2 segundos entre llamadas Riot (aprox. 8.3 solicitudes cada 10 segundos), por debajo del límite conservador de 10 llamadas cada 10 segundos indicado en los términos de Development Key y también por debajo de 100 solicitudes cada 2 minutos descrito en el portal. Ante HTTP 429 respeta Retry-After y aplica backoff exponencial. Los errores de una partida se registran y no cancelan las demás.
 
 - HTTP 404: cuenta, partida o recurso no encontrado; revisa Riot ID y región.
 - HTTP 401/403: clave inválida, expirada o sin permisos.
