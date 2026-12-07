@@ -65,6 +65,34 @@ Todos se guardan en exports/:
 - partidas_detalle.jsonl: una línea JSON compacta por partida. Los diez jugadores se guardan como arrays; pc describe sus columnas y tc las columnas de objetivos. Se recorta primero el timeline para acercarse al objetivo de 1.9 KB por línea.
 - perfil_externo.json: datos que se pudieron recuperar de OP.GG y LeagueOfGraphs.
 
+### Ejemplos de salida
+
+Los exports reales se generan en tu computadora y no se guardan en Git. Por eso, los valores siguientes son **ilustrativos**: muestran el formato del compactador, pero no representan partidas reales de tu cuenta.
+
+Ejemplo de `partidas_indice.json` con dos filas:
+
+```json
+{
+  "riot_id": "Jugador#LAN",
+  "region": "LAN",
+  "cols": ["id", "fecha", "champ", "rol", "win", "k", "d", "a", "cs", "oro", "dmg", "vision", "dur", "modo"],
+  "rows": [
+    ["LA1_000000001", "2026-11-20", "Olaf", "JUNGLE", 1, 8, 4, 7, 151, 11342, 19800, 19, 1240, "CLASSIC"],
+    ["LA1_000000002", "2026-11-19", "Gwen", "TOP", 0, 5, 6, 3, 184, 10820, 17400, 14, 1680, "CLASSIC"]
+  ]
+}
+```
+
+Una línea representativa de `partidas_detalle.jsonl` (se acortó `p` para que quepa en el ejemplo):
+
+```json
+{"id":"LA1_000000001","fecha":"2026-11-20","champ":"Olaf","rol":"JUNGLE","win":1,"k":8,"d":4,"a":7,"cs":151,"oro":11342,"dmg":19800,"vision":19,"dur":1240,"modo":"CLASSIC","queue":480,"pc":["n","team","champ","role","k","d","a","cs","oro","dmg","vision","items"],"p":[["Jugador1",100,"Olaf","JUNGLE",8,4,7,151,11342,19800,19,[0,6631,3047,3071,3091,0,0]],["Jugador2",100,"Ahri","MID",6,5,8,132,10200,16500,23,[0,3157,3020,3135,0,0,0]]],"tc":["team","win","tower","dragon","baron","herald","inhib"],"t":[[100,1,8,2,1,1,1],[200,0,3,1,0,0,0]],"tl":[[480000,"K",2,7,[1,3]],[720000,"O",4,"DRAGON","EARTH_DRAGON"]]}
+```
+
+En esta estructura, `p` contiene participantes, `t` contiene objetivos por equipo (`tc` describe sus columnas) y `tl` contiene los eventos resumidos del timeline. No deben confundirse `t` y `tl`.
+
+Para unas 300 partidas, el índice normalmente queda por debajo de 150 KB. El detalle intenta mantenerse cerca de 1.9 KB por línea (menos de 2 KB como objetivo); si los datos fijos de participantes ya superan ese tamaño, la línea puede quedar por encima incluso después de recortar el timeline. En ese caso se registra una advertencia en `extractor.log`.
+
 extractor.log contiene registros con timestamps. Conserva exports/partidas_detalle.jsonl para reanudar sin descargar de nuevo. La carpeta exports/ está excluida de Git para no subir datos personales de partidas.
 
 ## Rate limits y errores
