@@ -94,3 +94,8 @@ OP.GG.py, LeagueOfGraphs y Notte son servicios de terceros. Respeta sus término
 ## Límites de los datos
 
 Riot Match-V5 no expone literalmente todo lo que existe en el cliente. Los datos dependen de la retención de partidas y de los campos disponibles en el payload. Los roles se infieren principalmente de teamPosition y pueden aparecer como UNKNOWN. La compactación conserva datos analíticos y descarta runas, perks, challenges completos y datos redundantes.
+
+
+## Dashboard web local
+
+Se agregó una interfaz de análisis en `web/`. Ejecuta `py -m http.server 5500` desde la raíz y abre `http://localhost:5500/web/`. Importa `exports/partidas_indice.json` y `exports/partidas_detalle.jsonl` desde el navegador. Consulta `web/README.md` para más detalles. Los exports siguen excluidos de Git y se procesan localmente.
