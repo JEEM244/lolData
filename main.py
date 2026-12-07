@@ -61,7 +61,10 @@ def main():
         external={"riot_id":riot_id,"region":"LAN"}
         try:
             opgg_data=fetch_opgg_profile(riot_id)
-            if opgg_data: external.update(opgg_data)
+            if opgg_data:
+                external.update(opgg_data)
+                if str(opgg_data.get("opgg_estado", "")).startswith("omitido"):
+                    log.info("OP.GG omitido o sin datos; continuando solo con LeagueOfGraphs")
             else: log.info("OP.GG omitido o sin datos; continuando solo con LeagueOfGraphs")
         except Exception as exc: log.warning("OP.GG: %s",exc)
         try: external.update(fetch_leagueofgraphs(riot_id))
