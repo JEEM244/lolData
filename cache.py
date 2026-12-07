@@ -15,6 +15,6 @@ class MatchCache:
     def ids(self): return {str(x["id"]) for x in self.read() if x.get("id")}
     def append(self,mid,item):
         row={"id":mid,**item}
-        with self.path.open("a",encoding="utf-8",newline="\\n") as f:
-            f.write(json.dumps(row,ensure_ascii=False,separators=(",",":"))+"\\n")
+        with self.path.open("a",encoding="utf-8") as f:
+            f.write(json.dumps(row,ensure_ascii=False,separators=(",",":"))+"\n")
             f.flush()
