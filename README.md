@@ -56,6 +56,12 @@ NOTTE_PROFILE_URL es opcional. Debe apuntar al endpoint/flujo Notte que tú haya
 
    python main.py
 
+Para una comprobación rápida de una sola partida, sin descargar timeline ni recorrer todo el historial:
+
+   python smoke_test.py
+
+El smoke test requiere `RIOT_API_KEY` y `RIOT_ID` en `.env`; devuelve código de salida 1 si no puede recuperar una partida o si la línea compactada supera 2048 bytes.
+
 El proceso resuelve Riot ID a PUUID, pagina todos los IDs disponibles, omite detalles ya guardados, descarga detalle y timeline de partidas nuevas, compacta resultados e intenta consultar las fuentes externas.
 
 ## Archivos generados
