@@ -1,4 +1,4 @@
-import asyncio,logging,time
+import asyncio,logging
 from typing import Any
 log=logging.getLogger("lolData.opgg")
 
@@ -14,12 +14,16 @@ def fetch_opgg_profile(riot_id):
     try:
         from opgg.opgg import OPGG
         from opgg.params import Region,SearchReturnType,GameType,By
+        # opgg.py 3.1.0 usa Region.LAN; LA1 queda como respaldo para variantes que lo expongan.
+        region = getattr(Region, "LAN", getattr(Region, "LA1", None))
+        if region is None:
+            return {"opgg_estado":"omitido: la versión instalada de opgg.py no define región LAN"}
     except ImportError as exc:
         return {"opgg_estado":f"omitido: opgg.py no compatible/instalado ({exc})"}
     async def run():
         async with OPGG() as client:
-            results=await client.search_async(riot_id,region=Region.LAN,returns=SearchReturnType.FULL)
-            time.sleep(1.5)
+            results=await client.search_async(riot_id,region=region,returns=SearchReturnType.FULL)
+            await asyncio.sleep(1.5)
             if not results:return {"opgg_estado":"sin resultados"}
             selected=results[0]
             summoner=getattr(selected,"summoner",selected)
@@ -38,7 +42,7 @@ def fetch_opgg_profile(riot_id):
                 champ_name=str(champ_id) if champ_id is not None else "unknown"
                 if champ_id is not None:
                     try:
-                        time.sleep(1.5)
+                        await asyncio.sleep(1.5)
                         champ=await client.get_champion_by_async(By.ID,int(champ_id))
                         champ_data=plain(champ)
                         if isinstance(champ_data,dict):
@@ -49,7 +53,7 @@ def fetch_opgg_profile(riot_id):
                 champ_wins=stat.get("win") or 0
                 top.append({"champ":champ_name,"games":games,
                     "wr":round(champ_wins*100/games,1) if games else None})
-            time.sleep(1.5)
+            await asyncio.sleep(1.5)
             games=await client.get_recent_games_async(search_result=selected,results=50,game_type=GameType.NORMAL)
             recent=[plain(game) for game in games]
             wins_recent=sum(1 for g in recent if isinstance(g,dict) and g.get("is_win") is True)
