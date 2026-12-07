@@ -10,7 +10,7 @@ from opgg_source import fetch_opgg_profile
 from lolgraph_source import fetch_leagueofgraphs
 
 ROOT=Path(__file__).resolve().parent
-DATA=ROOT/"data"; EXPORTS=ROOT/"exports"
+EXPORTS=ROOT/"exports"
 
 def setup_logging():
     logging.basicConfig(filename=ROOT/"extractor.log", level=logging.INFO,
@@ -32,8 +32,8 @@ def main():
         log.error("Configura RIOT_API_KEY y RIOT_ID en .env"); return 2
     try: name,tag=parse_riot_id(riot_id)
     except ValueError as exc: log.error("%s",exc); return 2
-    DATA.mkdir(exist_ok=True); EXPORTS.mkdir(exist_ok=True)
-    cache=MatchCache(DATA/"partidas_detalle.jsonl"); api=RiotAPI(key)
+    EXPORTS.mkdir(exist_ok=True)
+    cache=MatchCache(EXPORTS/"partidas_detalle.jsonl"); api=RiotAPI(key)
     try:
         account=api.account(name,tag); puuid=account["puuid"]
         riot_id=f'{account.get("gameName",name)}#{account.get("tagLine",tag)}'
@@ -59,7 +59,7 @@ def main():
         except Exception as exc: log.warning("Notte/LeagueOfGraphs: %s",exc)
         external.update(riot_id=riot_id,region="LAN",fuente_actualizada=time.strftime("%Y-%m-%d"))
         (EXPORTS/"perfil_externo.json").write_text(json.dumps(external,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
-        outputs=[EXPORTS/"partidas_indice.json",DATA/"partidas_detalle.jsonl",EXPORTS/"perfil_externo.json"]
+        outputs=[EXPORTS/"partidas_indice.json",EXPORTS/"partidas_detalle.jsonl",EXPORTS/"perfil_externo.json"]
         log.info("RESUMEN: IDs %d | detalles %d | fallos nuevos %d",len(ids),len(details),len(failed))
         for p in outputs:
             if p.exists(): log.info("%s: %s bytes",p.relative_to(ROOT),p.stat().st_size)
