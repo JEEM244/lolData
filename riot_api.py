@@ -46,13 +46,15 @@ class RiotAPI:
         raise RiotAPIError("Reintentos agotados por rate limit/errores temporales.")
     def account(self,name,tag):
         return self._get(f"{self.BASE}/riot/account/v1/accounts/by-riot-id/{quote(name,safe='')}/{quote(tag,safe='')}")
-    def match_ids(self,puuid):
+    def match_ids(self,puuid,limit=None):
         ids=[]; start=0
         while True:
-            page=self._get(f"{self.BASE}/lol/match/v5/matches/by-puuid/{quote(puuid,safe='')}/ids",{"start":start,"count":100})
+            count=100 if limit is None else min(100,limit-len(ids))
+            if count<=0: break
+            page=self._get(f"{self.BASE}/lol/match/v5/matches/by-puuid/{quote(puuid,safe='')}/ids",{"start":start,"count":count})
             if not page: break
             ids.extend(page)
-            if len(page)<100: break
+            if len(page)<count or (limit is not None and len(ids)>=limit): break
             start+=len(page)
         return ids
     def match(self,mid): return self._get(f"{self.BASE}/lol/match/v5/matches/{quote(mid,safe='')}")
