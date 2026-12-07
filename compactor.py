@@ -51,9 +51,9 @@ def compact_timeline(payload):
                 events.append([e.get("timestamp"),"T",e.get("teamId"),e.get("buildingType"),e.get("laneType")])
             elif typ=="ELITE_MONSTER_KILL" and e.get("monsterType") in {"DRAGON","BARON_NASHOR","RIFTHERALD","HORDE"}:
                 events.append([e.get("timestamp"),"O",e.get("killerId"),e.get("monsterType"),e.get("monsterSubType")])
-    if len(events)>18:
-        step=(len(events)-1)/17
-        events=[events[round(i*step)] for i in range(18)]
+    if len(events)>12:
+        step=(len(events)-1)/11
+        events=[events[round(i*step)] for i in range(12)]
     return events
 
 def build_index(riot_id,match_ids,details,directory,failures=None):
