@@ -10,23 +10,10 @@ def plain(v:Any):
     if hasattr(v,"__dict__"): return plain({k:x for k,x in vars(v).items() if not k.startswith("_")})
     return str(v)
 
-def find_num(data,keys):
-    if isinstance(data,dict):
-        for k in keys:
-            if isinstance(data.get(k),(int,float)): return float(data[k])
-        for v in data.values():
-            found=find_num(v,keys)
-            if found is not None:return found
-    if isinstance(data,list):
-        for v in data:
-            found=find_num(v,keys)
-            if found is not None:return found
-    return None
-
 def fetch_opgg_profile(riot_id):
     try:
         from opgg.opgg import OPGG
-        from opgg.params import Region,SearchReturnType,GameType
+        from opgg.params import Region,SearchReturnType,GameType,By
     except ImportError as exc:
         return {"opgg_estado":f"omitido: opgg.py no compatible/instalado ({exc})"}
     async def run():
@@ -36,31 +23,42 @@ def fetch_opgg_profile(riot_id):
             if not results:return {"opgg_estado":"sin resultados"}
             selected=results[0]
             summoner=getattr(selected,"summoner",selected)
-            data=plain(summoner)
-            if not isinstance(data,dict):data={"raw":data}
-            # MostChampions is a documented Summoner model field in opgg.py.
-            champions=data.get("most_champions") or data.get("champions") or []
-            if isinstance(champions,dict):
-                champions=champions.get("data") or champions.get("champions") or list(champions.values())
+            profile=plain(summoner)
+            if not isinstance(profile,dict):profile={}
+            most=profile.get("most_champions") or {}
+            if not isinstance(most,dict):most={}
+            played=most.get("play") or 0
+            wins=most.get("win") or 0
+            aggregate_wr=round(wins*100/played,1) if played else None
+            champion_stats=most.get("champion_stats") or []
             top=[]
-            if isinstance(champions,list):
-                for item in champions[:10]:
-                    if isinstance(item,dict):
-                        top.append({"champ":item.get("name") or item.get("champion_name") or item.get("champion"),
-                            "games":item.get("games") or item.get("played") or item.get("play"),
-                            "wr":item.get("win_rate") or item.get("winrate")})
+            for stat in champion_stats[:10]:
+                if not isinstance(stat,dict):continue
+                champ_id=stat.get("id")
+                champ_name=str(champ_id) if champ_id is not None else "unknown"
+                if champ_id is not None:
+                    try:
+                        time.sleep(1.5)
+                        champ=await client.get_champion_by_async(By.ID,int(champ_id))
+                        champ_data=plain(champ)
+                        if isinstance(champ_data,dict):
+                            champ_name=champ_data.get("name") or champ_data.get("key") or champ_name
+                    except Exception as exc:
+                        log.info("No se resolvió nombre de campeón %s: %s",champ_id,exc)
+                games=stat.get("play") or 0
+                champ_wins=stat.get("win") or 0
+                top.append({"champ":champ_name,"games":games,
+                    "wr":round(champ_wins*100/games,1) if games else None})
             time.sleep(1.5)
-            # NORMAL includes normal queues such as Quickplay where OPGG exposes them.
             games=await client.get_recent_games_async(search_result=selected,results=50,game_type=GameType.NORMAL)
             recent=[plain(game) for game in games]
-            wins=sum(1 for game in recent if isinstance(game,dict) and game.get("is_win") is True)
-            known=sum(1 for game in recent if isinstance(game,dict) and isinstance(game.get("is_win"),bool))
-            recent_wr=round(wins*100/known,1) if known else None
-            return {"mmr_estimado_opgg":find_num(data,("mmr","mmr_estimate","estimated_mmr")),
-                "winrate_agregado_opgg":find_num(data,("win_rate","winrate","winRate")),
-                "winrate_muestra_normales_opgg":recent_wr,"top_champs":top,
-                "historial_resumido_opgg":recent[:10],"opgg_partidas_normales_consultadas":len(recent),
-                "opgg_estado":"consultado; MMR/WR agregado solo se informa si el modelo lo entrega"}
+            wins_recent=sum(1 for g in recent if isinstance(g,dict) and g.get("is_win") is True)
+            known=sum(1 for g in recent if isinstance(g,dict) and isinstance(g.get("is_win"),bool))
+            return {"mmr_estimado_opgg":None,"winrate_agregado_opgg":aggregate_wr,
+                "top_champs":top,"historial_resumido_opgg":recent[:10],
+                "winrate_muestra_normales_opgg":round(wins_recent*100/known,1) if known else None,
+                "opgg_partidas_normales_consultadas":len(recent),
+                "opgg_estado":"consultado; MMR no disponible en el modelo de perfil"}
     try:return asyncio.run(run())
     except Exception as exc:
         log.warning("OP.GG falló: %s",exc); return {"opgg_estado":f"error: {str(exc)[:160]}"}
