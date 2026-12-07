@@ -19,6 +19,8 @@
         <a class="nav-link active" href="#overview"><span class="nav-icon">◫</span> Overview</a>
         <a class="nav-link" href="#champions"><span class="nav-icon">✳</span> Champions</a>
         <a class="nav-link" href="#roles"><span class="nav-icon">⌘</span> Role analysis</a>
+        <a class="nav-link" href="#insights"><span class="nav-icon">✧</span> Insights</a>
+        <a class="nav-link" href="#data-lab"><span class="nav-icon">▦</span> Data lab</a>
         <a class="nav-link" href="#matches"><span class="nav-icon">≋</span> Match history</a>
       </nav>
       <div class="side-label data-label">DATA SOURCE</div>
@@ -83,6 +85,16 @@
           </section>
         </div>
 
+        <section class="section-block analysis-section" id="insights">
+          <div class="section-head"><div><div class="eyebrow">AUTOMATED ANALYSIS</div><h2>Lo que dicen tus partidas</h2><p class="section-description">Conclusiones descriptivas generadas con el historial y los filtros actuales. Se omiten comparaciones con pocas muestras.</p></div><span class="panel-chip">DATA-DRIVEN</span></div>
+          <div class="insight-grid" id="insightResults"><div class="analysis-empty">Importa tus partidas para generar conclusiones.</div></div>
+        </section>
+
+        <section class="section-block analysis-section" id="data-lab">
+          <div class="section-head"><div><div class="eyebrow">MATCH TELEMETRY</div><h2>Data lab</h2><p class="section-description">Métricas normalizadas por duración para observar el ritmo de tus partidas.</p></div><span class="panel-chip">PERSONAL DATA</span></div>
+          <div id="dataLabResults"><div class="analysis-empty">El laboratorio aparecerá cuando haya datos disponibles.</div></div>
+        </section>
+
         <section class="section-block" id="champions">
           <div class="section-head"><div><div class="eyebrow">CHAMPION POOL</div><h2>Los campeones que definen tu juego</h2><p class="section-description">Ordenados por partidas jugadas. El rendimiento se calcula con tu historial filtrado.</p></div><a class="subtle-link" href="#matches">Ver historial completo ↗</a></div>
           <div class="role-tabs" id="champRoleTabs"><button class="role-tab active" data-role="ALL">Todos</button><button class="role-tab" data-role="TOP">Top</button><button class="role-tab" data-role="JUNGLE">Jungla</button><button class="role-tab" data-role="MID">Mid</button><button class="role-tab" data-role="ADC">ADC</button><button class="role-tab" data-role="SUPPORT">Support</button></div>
@@ -101,6 +113,7 @@
   <input type="file" id="indexFile" accept=".json,application/json" hidden>
   <input type="file" id="detailFile" accept=".jsonl,.ndjson,text/plain" hidden>
   <div class="toast" id="toast" role="status"></div>
+  <script src="analytics.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
